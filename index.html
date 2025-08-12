@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شمارنده پول - پست بانک ایران</title>
+    <style>
+        body {
+            font-family: 'Tahoma', Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+```
+    .container {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        width: 450px;
+        max-width: 90vw;
+    }
+    
+    .header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    
+    .bank-name {
+        font-size: 20px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .subtitle {
+        font-size: 14px;
+        color: #7f8c8d;
+    }
+    
+    .money-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        padding: 8px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .money-row:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .denomination {
+        width: 80px;
+        font-weight: bold;
+        color: #333;
+        font-size: 14px;
+    }
+    
+    .input-group {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .input-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0 8px;
+    }
+    
+    .input-label {
+        font-size: 11px;
+        color: #666;
+        margin-bottom: 2px;
+    }
+    
+    .count-input {
+        width: 45px;
+        padding: 4px 6px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 12px;
+    }
+    
+    .count-input:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+    }
+    
+    .equals {
+        margin: 0 8px;
+        color: #666;
+    }
+    
+    .total {
+        width: 100px;
+        text-align: left;
+        font-weight: bold;
+        color: #333;
+        font-size: 14px;
+    }
+    
+    /* Different colors for different denominations */
+    .row-1000000 { background-color: #e3f2fd; }
+    .row-500000 { background-color: #f3e5f5; }
+    .row-100000 { background-color: #e8f5e8; }
+    .row-50000 { background-color: #fff8e1; }
+    .row-20000 { background-color: #e0f2f1; }
+    .row-10000 { background-color: #e1f5fe; }
+    .row-5000 { background-color: #fce4ec; }
+    
+    .total-section {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 2px solid #333;
+    }
+    
+    .grand-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 16px;
+        font-weight: bold;
+        color: white;
+        background: linear-gradient(90deg, #74b9ff, #0984e3);
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .total-in-words {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 15px;
+        border: 1px dashed #bdc3c7;
+    }
+    
+    .buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    
+    .reset-btn {
+        background: #e74c3c;
+        color: white;
+    }
+    
+    .reset-btn:hover {
+        background: #c0392b;
+    }
+    
+    .print-btn {
+        background: #27ae60;
+        color: white;
+    }
+    
+    .print-btn:hover {
+        background: #229954;
+    }
+    
+    /* Print styles for A5 paper - Simple layout */
+    @media print {
+        * {
+            margin: 0 !important;
+            padding: 0 !important;
+            color: black !important;
+        }
+        
+        body {
+            background: white !important;
+            font-family: 'Tahoma', Arial, sans-serif !important;
+            font-size: 12px !important;
+            padding: 15mm !important;
+        }
+        
+        .container {
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            background: none !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        .header {
+            text-align: center !important;
+            margin-bottom: 20px !important;
+            border-bottom: 1px solid black !important;
+            padding-bottom: 10px !important;
+        }
+        
+        .bank-name {
+            font-size: 16px !important;
+            font-weight: bold !important;
+            margin-bottom: 5px !important;
+        }
+        
+        .money-row {
+            display: none !important;
+        }
+        
+        .money-row:not(.empty-row) {
+            display: block !important;
+            background: none !important;
+            padding: 0 !important;
+            margin: 5px 0 !important;
+            border-radius: 0 !important;
+        }
+        
+        .total-section {
+            margin-top: 20px !important;
+            padding-top: 10px !important;
+            border-top: 1px solid black !important;
+        }
+        
+        .buttons {
+            display: none !important;
+        }
+        
+        .print-content {
+            display: block !important;
+        }
+        
+        .print-line {
+            display: flex !important;
+            justify-content: space-between !important;
+            margin: 3px 0 !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 11px !important;
+        }
+        
+        .grand-total-print {
+            margin-top: 15px !important;
+            padding-top: 10px !important;
+            border-top: 1px solid black !important;
+            font-weight: bold !important;
+            text-align: center !important;
+        }
+        
+        @page {
+            size: A5;
+            margin: 10mm;
+        }
+    }
+    
+    .print-content {
+        display: none;
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="bank-name">پست بانک ایران</div>
+            <div class="subtitle">شمارنده اسکناس</div>
+        </div>
+
+```
+    <div class="money-row row-5000">
+        <div class="denomination">5,000</div>
+        <div class="input-group">
+            <div class="input-section">
+                <div class="input-label">قطعه</div>
+                <input type="number" class="count-input" id="piece-5000" min="0" value="0">
+            </div>
+            <div class="input-section">
+                <div class="input-label">دسته</div>
+                <input type="number" class="count-input" id="bundle-5000" min="0" value="0">
+            </div>
+        </div>
+        <span class="equals">=</span>
+        <div class="total" id="total-5000">0</div>
+    </div>
+    
+    <div class="money-row row-10000">
+        <div class="denomination">10,000</div>
+        <div class="input-group">
+            <div class="input-section">
+                <div class="input-label">قطعه</div>
+                <input type="number" class="count-input" id="piece-10000" min="0" value="0">
+            </div>
+            <div class="input-section">
+                <div class="input-label">دسته</div>
+                <input type="number" class="count-input" id="bundle-10000" min="0" value="0">
+            </div>
+        </div>
+        <span class="equals">=</span>
+        <div class="total" id="total-10000">0</div>
+    </div>
+    
+    <div class="money-row row-20000">
+        <div class="denomination">20,000</div>
+        <div class="input-group">
+            <div class="input-section">
+                <div class="input-label">قطعه</div>
+                <input type="number" class="count-input" id="piece-20000" min="0" value="0">
+            </div>
+            <div class="input-section">
+                <div class="input-label">دسته</div>
+                <input type="number" class="count-input" id="bundle-20000" min="0" value="0">
+            </div>
+        </div>
+        <span class="equals">=</span>
+        <div class="total" id="total-20000">0</div>
+    </div>
+    
+    <div class="money-row row-50000">
+        <div class="denomination">50,000</div>
+        <div class="input-group">
+            <div class="input-section">
+                <div class="input-label">قطعه</div>
+                <input type="number" class="count-input" id="piece-50000" min="0" value="0">
+            </div>
+            <div class="input-section">
+                <div class="input-label">دسته</div>
+                <input type="number" class="count-input" id="bundle-50000" min="0" value="0">
+            </div>
+        </div>
+        <span class="equals">=</span>
+        <div class="total" id="total-50000">0</div>
+    </div>
+    
+    <div class="money-row row-100000">
+        <div class="denomination">100,000</div>
+        <div class="input-group">
+            <div class="input-section">
+                <div class="input-label">قطعه</div>
+                <input type="number" class="count-input" id="piece-100000" min="0" value="0">
+            </div>
+            <div class="input-section">
+                <div class="input-label">دسته</div>
+                <input type="number" class="count-input" id="bundle-100000" min="0" value="0">
+            </div>
+        </div>
+        <span class="equals">=</span>
+        <div class="total" id="total-100000">0</div>
+    </div>
+    
+    <div class="money-row row-500000">
+        <div class="denomination">500,000</div>
+        <div class="input-group">
+            <div class="input-section">
+                <div class="input-label">قطعه</div>
+                <input type="number" class="count-input" id="piece-500000" min="0" value="0">
+            </div>
+            <div class="input-section">
+                <div class="input-label">دسته</div>
+                <input type="number" class="count-input" id="bundle-500000" min="0" value="0">
+            </div>
+        </div>
+        <span class="equals">=</span>
+        <div class="total" id="total-500000">0</div>
+    </div>
+    
+    <div class="money-row row-1000000">
+        <div class="denomination">1,000,000</div>
+        <div class="input-group">
+            <div class="input-section">
+                <div class="input-label">قطعه</div>
+                <input type="number" class="count-input" id="piece-1000000" min="0" value="0">
+            </div>
+            <div class="input-section">
+                <div class="input-label">دسته</div>
+                <input type="number" class="count-input" id="bundle-1000000" min="0" value="0">
+            </div>
+        </div>
+        <span class="equals">=</span>
+        <div class="total" id="total-1000000">0</div>
+    </div>
+    
+    <div class="total-section">
+        <div class="grand-total">
+            <span>جمع کل:</span>
+            <span id="grand-total">0</span>
+        </div>
+        <div class="total-in-words" id="total-in-words">صفر ریال</div>
+    </div>
+    
+    <div class="print-content">
+        <div class="header">
+            <div class="bank-name">پست بانک ایران</div>
+            <div class="subtitle">شمارنده اسکناس</div>
+        </div>
+        <div id="print-lines"></div>
+        <div class="grand-total-print">
+            <div>جمع کل: <span id="print-grand-total">0</span></div>
+            <div id="print-total-words">صفر ریال</div>
+        </div>
+    </div>
+    
+    <div class="buttons">
+        <button class="btn reset-btn" onclick="resetAll()">پاک کردن همه</button>
+        <button class="btn print-btn" onclick="printDocument()">چاپ</button>
+    </div>
+</div>
+
+<script>
+    const denominations = [5000, 10000, 20000, 50000, 100000, 500000, 1000000];
+    
+    const ones = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه',
+                 'ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 
+                 'هفده', 'هجده', 'نوزده'];
+    const tens = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+    const hundreds = ['', 'یکصد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+    
+    function formatNumber(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    
+    function convertToWords(num) {
+        if (num === 0) return 'صفر';
+        
+        const convertGroup = (n) => {
+            let result = '';
+            if (n >= 100) {
+                result += hundreds[Math.floor(n / 100)] + ' ';
+                n %= 100;
+            }
+            if (n >= 20) {
+                result += tens[Math.floor(n / 10)] + ' ';
+                n %= 10;
+            }
+            if (n > 0) {
+                result += ones[n] + ' ';
+            }
+            return result.trim();
+        };
+        
+        const groups = ['', 'هزار', 'میلیون', 'میلیارد', 'تریلیون'];
+        let result = '';
+        let groupIndex = 0;
+        
+        while (num > 0) {
+            let group = num % 1000;
+            if (group !== 0) {
+                let groupText = convertGroup(group);
+                if (groupIndex > 0) {
+                    groupText += ' ' + groups[groupIndex];
+                }
+                result = groupText + ' ' + result;
+            }
+            num = Math.floor(num / 1000);
+            groupIndex++;
+        }
+        
+        return result.trim() + ' ریال';
+    }
+    
+    function updateTotal() {
+        let grandTotal = 0;
+        let printLines = '';
+        
+        denominations.forEach(denom => {
+            const pieces = parseInt(document.getElementById(`piece-${denom}`).value) || 0;
+            const bundles = parseInt(document.getElementById(`bundle-${denom}`).value) || 0;
+            const totalCount = pieces + (bundles * 100);
+            const total = totalCount * denom;
+            
+            document.getElementById(`total-${denom}`).textContent = formatNumber(total);
+            grandTotal += total;
+            
+            // Add to print content if there's any value
+            if (pieces > 0 || bundles > 0) {
+                printLines += `<div class="print-line">
+                    <span>${formatNumber(denom)}</span>
+                    <span>${pieces}</span>
+                    <span>${bundles}</span>
+                    <span>جمع: ${formatNumber(total)}</span>
+                </div>`;
+            }
+        });
+        
+        document.getElementById('grand-total').textContent = formatNumber(grandTotal);
+        document.getElementById('total-in-words').textContent = convertToWords(grandTotal);
+        
+        // Update print content
+        document.getElementById('print-lines').innerHTML = printLines;
+        document.getElementById('print-grand-total').textContent = formatNumber(grandTotal);
+        document.getElementById('print-total-words').textContent = convertToWords(grandTotal);
+    }
+    
+    function resetAll() {
+        denominations.forEach(denom => {
+            document.getElementById(`piece-${denom}`).value = 0;
+            document.getElementById(`bundle-${denom}`).value = 0;
+        });
+        updateTotal();
+    }
+    
+    function printDocument() {
+        window.print();
+    }
+    
+    // Add event listeners
+    denominations.forEach(denom => {
+        document.getElementById(`piece-${denom}`).addEventListener('input', updateTotal);
+        document.getElementById(`bundle-${denom}`).addEventListener('input', updateTotal);
+    });
+    
+    // Initialize
+    updateTotal();
+</script>
+```
+
+</body>
+</html>
